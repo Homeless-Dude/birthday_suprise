@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Special Surprise</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Great+Vibes&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    
+    <style>
+        :root {
+            --bg-color: #ff4d6d;
+            --heart-red: #c9184a;
+            --main-font: 'Dancing Script', cursive; 
+            --romantic-font: 'Great Vibes', cursive;
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            width: 100%; height: 100%;
+            overflow: hidden;
+            background-color: var(--bg-color);
+            font-family: var(--main-font);
+        }
+
+        .page {
+            position: absolute;
+            width: 100%; height: 100vh;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            transition: transform 1s cubic-bezier(0.65, 0, 0.35, 1), opacity 0.5s;
+            z-index: 10;
+            background-color: var(--bg-color);
+        }
+
+        /* --- TEXT ALIGNMENT --- */
+        .gift-text { color: white; font-size: 2rem; margin-top: 15px; }
+        .grid-title { font-family: var(--romantic-font); color: white; font-size: 3.5rem; margin-bottom: 30px; }
+        .cake-title { font-family: var(--romantic-font); color: var(--heart-red); font-size: 4rem; margin-bottom: 20px; }
+        .blow-instruction { text-align: center; font-size: 1.5rem; color: #c9184a; margin-top: 20px; }
+
+        /* --- ASSET STYLING (PC DEFAULT) --- */
+        .gift-container { cursor: pointer; text-align: center; animation: bounce 2s infinite; }
+        #giftImage { width: 350px; filter: drop-shadow(0 10px 10px rgba(0,0,0,0.2)); }
+        
+        .grid-container { display: grid; grid-template-columns: repeat(3, 110px); gap: 20px; }
+        .heart-slot { width: 110px; height: 110px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .grid_heart_image { width: 100px; transition: 0.2s; }
+
+        .cake-group { position: relative; width: 400px; cursor: pointer; text-align: center; }
+        .cake-part { width: 130%; display: block; margin-left: -15%; margin-top: 13%; }
+        .candle-part { position: absolute; width: 68px; left: 50%; transform: translateX(-50%); top: 19%; z-index: 5; }
+        .flame-part { position: absolute; width: 55px; left: 50%; transform: translateX(-50%); top: 11%; z-index: 6; }
+        .smoke-part { position: absolute; width: 70px; left: 50%; transform: translateX(-50%); top: 4%; opacity: 0; z-index: 7; }
+
+        /* --- AUTO-SCROLL MEMORIES --- */
+        #scrollContainer {
+            display: none; width: 100%; height: 100vh;
+            overflow-y: scroll; background-color: #ffb3c1;
+            position: relative; z-index: 20;
+            scrollbar-width: none; -ms-overflow-style: none;
+        }
+        #scrollContainer::-webkit-scrollbar { display: none; }
+
+        .memory-section { width: 100%; height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .polaroid { width: 380px; background: white; padding: 15px 15px 60px 15px; box-shadow: 0 15px 30px rgba(0,0,0,0.2); border-radius: 4px; transform: rotate(-2deg); }
+        .polaroid img { width: 100%; display: block; }
+        .memory-text { font-family: var(--romantic-font); font-size: 3.5rem; color: white; text-align: center; margin-top: 25px; }
+
+        /* --- MOBILE MEDIA QUERY (PERFECTIONIST MODE) --- */
+        @media (max-width: 600px) {
+            .grid-title { font-size: 2.5rem; margin-bottom: 15px; }
+            .cake-title { font-size: 3rem; margin-bottom: 10px; }
+            #giftImage { width: 250px; }
+            .grid-container { grid-template-columns: repeat(3, 85px); gap: 10px; }
+            
+            /* Mobile specific Cake Group adjustments */
+            .cake-group { width: 85vw; } 
+            .cake-part { width: 110%; margin-left: -5%; margin-top: 10%; } /* Independent Mobile Cake */
+            .candle-part { width: 50px; top: 22%; left: 50%; } 
+            .flame-part { width: 40px; top: 12%; left: 50%; } 
+            .smoke-part { width: 55px; top: 5%; left: 50%; } /* Independent Mobile Smoke */
+            
+            .polaroid { width: 280px; }
+            .memory-text { font-size: 2.2rem; }
+            .blow-instruction { font-size: 1.3rem; margin-top: 15px; }
+        }
+
+        /* ANIMATIONS */
+        .flicker { animation: flickerAnim 0.15s infinite alternate; }
+        @keyframes flickerAnim { from { transform: translateX(-50%) scale(0.9); opacity: 0.8; } to { transform: translateX(-50%) scale(1.1) rotate(2deg); opacity: 1; } }
+        .smoke-rise { animation: smokeEffect 1.5s forwards; }
+        @keyframes smokeEffect { 0% { opacity: 0.8; transform: translateX(-50%) translateY(0); } 100% { opacity: 0; transform: translateX(-70%) translateY(-100px) scale(2); filter: blur(4px); } }
+        @keyframes bounce { 0%, 100% {transform: translateY(0);} 50% {transform: translateY(-20px);} }
+        .rose-anim { animation: roseBurst 0.5s ease-out; }
+    </style>
+</head>
+<body>
+
+    <section id="page1" class="page">
+        <div class="gift-container" onclick="animateAndOpen()">
+            <img src="gift.png" id="giftImage">
+            <div class="gift-text">Open your surprise</div>
+        </div>
+    </section>
+
+    <section id="page2" class="page" style="transform: translateY(100%);">
+        <h1 class="grid-title">Pick your heart ❤️</h1>
+        <div class="grid-container">
+            <div class="heart-slot" onclick="handleHeart(this, false)"><img src="loveheart.png" class="grid_heart_image"></div>
+            <div class="heart-slot" onclick="handleHeart(this, false)"><img src="loveheart.png" class="grid_heart_image"></div>
+            <div class="heart-slot" onclick="handleHeart(this, false)"><img src="loveheart.png" class="grid_heart_image"></div>
+            <div class="heart-slot" onclick="handleHeart(this, false)"><img src="loveheart.png" class="grid_heart_image"></div>
+            <div class="heart-slot" onclick="handleHeart(this, false)"><img src="loveheart.png" class="grid_heart_image"></div>
+            <div class="heart-slot" onclick="handleHeart(this, true)"><img src="loveheart.png" class="grid_heart_image"></div>
+            <div class="heart-slot" onclick="handleHeart(this, false)"><img src="loveheart.png" class="grid_heart_image"></div>
+            <div class="heart-slot" onclick="handleHeart(this, false)"><img src="loveheart.png" class="grid_heart_image"></div>
+            <div class="heart-slot" onclick="handleHeart(this, false)"><img src="loveheart.png" class="grid_heart_image"></div>
+        </div>
+    </section>
+
+    <section id="page3" class="page" style="transform: translateY(100%);">
+        <h1 class="cake-title">Happy Birthday!</h1>
+        
+        <div id="cakeSection" class="cake-group" onclick="blowCandle()">
+            <img src="cake.png" class="cake-part">
+            <img src="candle.png" class="candle-part">
+            <img src="flame.png" id="flame" class="flame-part flicker">
+            <img src="smoke.png" id="smoke" class="smoke-part">
+        </div>
+
+        <p class="blow-instruction">Blow the candle...</p>
+    </section>
+
+    <div id="scrollContainer">
+        <section class="memory-section" style="background-color: #ff8fa3;"><div class="polaroid"><img src="memory1.png"></div><h2 class="memory-text">Happy Birthday Vinni !</h2></section>
+        <section class="memory-section" style="background-color: #ff758f;"><div class="polaroid" style="transform: rotate(2deg);"><img src="memory2.png"></div><h2 class="memory-text">Pure happiness.</h2></section>
+        <section class="memory-section" style="background-color: #c9184a;"><div class="polaroid"><img src="memory3.png"></div><h2 class="memory-text"> Shine Forever Iconic Shine ! ❤️</h2></section>
+    </div>
+
+    <script>
+        const popSnd = new Audio('pop.mp3');
+        const sparkleSnd = new Audio('sparkle.mp3');
+        const blowSnd = new Audio('blow.mp3');
+        const songSnd = new Audio('song.mp3');
+        songSnd.loop = true;
+
+        function play(snd) { snd.currentTime = 0; snd.play().catch(e => {}); }
+
+        function animateAndOpen() {
+            play(sparkleSnd);
+            confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+            document.getElementById('giftImage').style.transform = "rotate(10deg) scale(1.1)";
+            setTimeout(() => {
+                const p1 = document.getElementById('page1');
+                p1.style.transform = 'translateY(-100%)';
+                p1.style.opacity = '0';
+                document.getElementById('page2').style.transform = 'translateY(0)';
+            }, 600);
+        }
+
+        function handleHeart(element, isCorrect) {
+            const img = element.querySelector('img');
+            if (isCorrect) {
+                play(sparkleSnd);
+                confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+                setTimeout(() => {
+                    const p2 = document.getElementById('page2');
+                    p2.style.transform = 'translateY(-100%)';
+                    p2.style.opacity = '0';
+                    document.getElementById('page3').style.transform = 'translateY(0)';
+                }, 1000);
+            } else {
+                play(popSnd);
+                img.src = "rose.png"; 
+                img.classList.add('rose-anim');
+                element.onclick = null;
+            }
+        }
+
+        function blowCandle() {
+            const flame = document.getElementById('flame');
+            const smoke = document.getElementById('smoke');
+            play(blowSnd);
+            flame.style.display = 'none';
+            smoke.classList.add('smoke-rise');
+
+            setTimeout(() => {
+                songSnd.play();
+                play(sparkleSnd);
+                confetti({ particleCount: 200, velocity: 30, spread: 360 });
+                
+                document.querySelectorAll('.page').forEach(p => {
+                    p.style.display = 'none';
+                });
+                
+                document.getElementById('scrollContainer').style.display = 'block';
+                startAutoScroll();
+            }, 1500);
+        }
+
+        function startAutoScroll() {
+            const container = document.getElementById('scrollContainer');
+            function step() {
+                container.scrollTop += 1.6;
+                if (container.scrollTop + container.clientHeight >= container.scrollHeight - 2) {
+                    container.scrollTop = 0;
+                }
+                requestAnimationFrame(step);
+            }
+            requestAnimationFrame(step);
+        }
+    </script>
+</body>
+</html>
